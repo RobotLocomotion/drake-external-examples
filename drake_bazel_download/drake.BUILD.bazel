@@ -22,9 +22,19 @@ filegroup(
 
 # --- C++ stuff ---
 
+# C++ shared libraries.  Exclude the nanobind binder library, which is only for
+# pydrake (Python) and references CPython symbols that C++-only targets can't
+# resolve.
 _DRAKE_SHLIBS = glob([
     "lib/libdrake*.so",
+], exclude = [
+    "lib/libdrake_nanobind.so",
 ], allow_empty = False)
+
+# The nanobind binder library, needed by pydrake but not by C++ targets.
+_PYDRAKE_SHLIBS = glob([
+    "lib/libdrake_nanobind.so",
+], allow_empty = True)
 
 _THIRD_SHLIBS = glob([
     # For Mosek (not enabled by default).
@@ -83,7 +93,7 @@ py_library(
     name = "pydrake",
     visibility = ["//visibility:public"],
     srcs = _PYDRAKE_PYS,
-    data = _PYDRAKE_SOS + _DRAKE_SHLIBS + _THIRD_SHLIBS + [
+    data = _PYDRAKE_SOS + _DRAKE_SHLIBS + _PYDRAKE_SHLIBS + _THIRD_SHLIBS + [
         ":_runfiles",
     ],
     imports = [_IMPORT],
