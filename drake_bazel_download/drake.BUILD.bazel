@@ -22,9 +22,13 @@ filegroup(
 
 # --- C++ stuff ---
 
+_PYDRAKE_SHLIBS = [
+    "lib/libdrake_nanobind.so",
+]
+
 _DRAKE_SHLIBS = glob([
     "lib/libdrake*.so",
-], allow_empty = False)
+], exclude = _PYDRAKE_SHLIBS, allow_empty = False)
 
 _THIRD_SHLIBS = glob([
     # For Mosek (not enabled by default).
@@ -83,7 +87,7 @@ py_library(
     name = "pydrake",
     visibility = ["//visibility:public"],
     srcs = _PYDRAKE_PYS,
-    data = _PYDRAKE_SOS + _DRAKE_SHLIBS + _THIRD_SHLIBS + [
+    data = _PYDRAKE_SOS + _DRAKE_SHLIBS + _PYDRAKE_SHLIBS + _THIRD_SHLIBS + [
         ":_runfiles",
     ],
     imports = [_IMPORT],
